@@ -4,7 +4,7 @@
   "uuid": "accent-directories@taiwbi.com",
   "shell-version": ["47", "48", "49", "50", "51"],
   "version": 15,
-  "version-name": "2.2",
+  "version-name": "2.3",
   "url": "https://github.com/taiwbi/gnome-accent-directories",
   "settings-schema": "org.gnome.shell.extensions.accent-directories"
 }
