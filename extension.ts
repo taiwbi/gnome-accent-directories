@@ -24,7 +24,7 @@ export default class AccentColorIconThemeExtension extends Extension {
   _preferences?: Gio.Settings | null;
   _accentColorChangedId: number = 0;
   _appIconChangeId: number = 0;
-  _customThemeChangedId: number | undefined = 0;
+  _customThemeChangedIds: number[] = [];
 
   iconThemes = Object.values({});
 
@@ -75,9 +75,10 @@ export default class AccentColorIconThemeExtension extends Extension {
     const themeKeys = ['blue-theme', 'teal-theme', 'green-theme', 'yellow-theme',
       'orange-theme', 'red-theme', 'pink-theme', 'purple-theme', 'slate-theme'];
 
-    this._customThemeChangedId = themeKeys.map(key =>
-      this._preferences?.connect(`changed::${key}`, this._onAccentColorChanged.bind(this))
-    )[0];
+    const preferences = this._preferences;
+    this._customThemeChangedIds = themeKeys.map(key =>
+      preferences.connect(`changed::${key}`, this._onAccentColorChanged.bind(this))
+    );
   }
 
   disable() {
@@ -90,10 +91,8 @@ export default class AccentColorIconThemeExtension extends Extension {
       this._preferences.disconnect(this._appIconChangeId);
       this._appIconChangeId = 0;
     }
-    if (this._preferences && this._customThemeChangedId) {
-      this._preferences.disconnect(this._customThemeChangedId);
-      this._customThemeChangedId = 0;
-    }
+    this._customThemeChangedIds.forEach(id => this._preferences?.disconnect(id));
+    this._customThemeChangedIds = [];
 
     // Clear the iconThemes array
     this.iconThemes = [];
